@@ -1,0 +1,5 @@
+Verifying backend endpoints...
+❌ http://localhost:3000/api/stats: Failed (500)
+❌ http://localhost:3000/api/complaints: Failed (500)
+❌ http://localhost:3000/api/classrooms: Failed (500)
+❌ http://localhost:3000/api/alerts: Failed (500)

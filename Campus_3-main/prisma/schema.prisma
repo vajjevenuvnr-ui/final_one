@@ -1,0 +1,204 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  email               String   @unique
+  password            String
+  name                String
+  role                String   @default("Admin")
+  department          String?  // Administration, Maintenance, IT, Security
+  year                String?  // For students: First, Second, Third, Fourth
+  branch              String?  // For students: CSE, ECE, etc.
+  enrollmentNumber    String?  // For students
+  profilePictureUrl   String?
+  phone               String?
+  emailNotifications  Boolean  @default(true)
+  pushNotifications   Boolean  @default(true)
+  dailySummary        Boolean  @default(false)
+  maintenanceUpdates  Boolean  @default(true)
+  theme               String?  // light, dark, system
+  compactMode         Boolean  @default(false)
+  createdAt           DateTime @default(now())
+}
+
+model Complaint {
+  id          String   @id @default(cuid())
+  studentName String
+  issueType   String
+  description String
+  priority    String   // High, Medium, Low
+  status      String   @default("Pending") // Pending, In Progress, Resolved
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Classroom {
+  id           String  @id // e.g., "CR101"
+  name         String
+  block        String
+  department   String
+  capacity     Int
+  status       String  // Available, Occupied, Under Maintenance
+  currentClass String?
+}
+
+model Alert {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  urgency     String   // Critical, Warning, Info
+  type        String   // Power, Water, Network, etc.
+  location    String
+  postedBy    String
+  postedAt    DateTime @default(now()) // Using DateTime for storage, can format on retrieval
+  expiresAt   String   // Keeping as string for flexibility as per UI "Today, 5:00 PM" or could be DateTime
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  date        String
+  time        String
+  location    String
+  category    String
+  imageUrl    String?
+  organizer   String
+  createdAt   DateTime @default(now())
+}
+
+model Club {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  category    String
+  president   String
+  faculty     String
+  imageUrl    String?
+  members     Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Syllabus {
+  id        String   @id @default(cuid())
+  year      String
+  branch    String
+  semester  String
+  subject   String
+  pdfUrl    String
+  createdAt DateTime @default(now())
+}
+
+model PreviousPaper {
+  id        String   @id @default(cuid())
+  year      String
+  branch    String
+  semester  String
+  subject   String
+  examType  String
+  pdfUrl    String
+  uploadedAt DateTime @default(now())
+}
+
+model FeeStructure {
+  id          String  @id @default(cuid())
+  category    String
+  amount      Float
+  year        String
+  branch      String
+  description String?
+}
+
+model Placement {
+  id          String   @id @default(cuid())
+  companyName String
+  studentName String
+  package     Float
+  branch      String
+  year        String
+  role        String
+  imageUrl    String?
+  date        DateTime @default(now())
+}
+
+model Timetable {
+  id        String   @id @default(cuid())
+  userId    String?
+  branch    String?  // CSE, ECE, etc. - for department/section filtering
+  year      String?  // First, Second, etc.
+  semester  String?  // I, II
+  day       String
+  period    String
+  subject   String
+  faculty   String
+  room      String
+  block     String?  // Block A, Block B, etc.
+  time      String
+  startTime String?  // "09:00" 24h format for sorting
+  endTime   String?  // "10:00"
+  createdAt DateTime @default(now())
+}
+
+model Attendance {
+  id              String   @id @default(cuid())
+  userId          String
+  subject         String
+  date            DateTime @default(now())
+  status          String
+  totalClasses    Int      @default(0)
+  attendedClasses Int      @default(0)
+  percentage      Float    @default(0)
+}
+
+model Announcement {
+  id         String    @id @default(cuid())
+  title      String
+  content    String
+  priority   String    // High, Medium, Low
+  targetRole String?   // All, Student, Faculty, Admin
+  createdBy  String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  message   String
+  response  String?
+  context   String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // announcement, complaint, event, attendance, placement
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+}
+
+model LostAndFound {
+  id          String   @id @default(cuid())
+  itemName    String
+  description String
+  imageUrl    String?
+  dateFound   String
+  location    String
+  contact     String?
+  status      String   @default("Available") // Available, Claimed
+  createdAt   DateTime @default(now())
+}
